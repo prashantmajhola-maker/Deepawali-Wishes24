@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>दीपों का त्यौहार - दिवाली शुभकामनाएँ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <style>
+        /* --- आधार स्टाइलिंग और लेआउट --- */
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #3b2823;
+            color: #ecf0f1;
+            text-align: center;
+            margin: 0;
+            overflow-x: hidden; 
+            overflow-y: auto; 
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            position: relative; /* दीये और आतिशबाजी के लिए बेस */
+        }
+
+        /* 💥 आतिशबाजी कैनवास (बैकग्राउंड) */
+        #fireworks-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1; /* सबसे पीछे */
+            pointer-events: none;
+        }
+
+        /* 💥 मुख्य सामग्री कंटेनर (Content Wrapper) */
+        .page-content-wrapper {
+            max-width: 500px;
+            width: 100%;
+            min-height: 100vh;
+            background-color: #3b2823;
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 10; /* आतिशबाजी के ऊपर */
+            padding-top: 0;
+            padding-bottom: 90px; /* दीये कंटेनर के लिए नीचे जगह छोड़ी गई है */
+            box-sizing: border-box;
+            position: relative;
+            overflow-x: hidden; 
+        }
+
+        .main-content-block {
+            max-width: 90%;
+            width: 90%;
+            padding: 0 10px;
+            margin: 0 auto;
+            z-index: 10;
+        }
+        
+        /* 🛑 विज्ञापन कंटेनर (Ads Container) */
+        .ad-container {
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            z-index: 11; 
+            background-color: #2b1f1a;
+            box-sizing: border-box;
+        }
+
+        #ad-container-top {
+            min-height: 60px; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        #ad-container-bottom {
+            margin-top: 30px; 
+            min-height: 60px;
+        }
+        
+        /* --- दीपक (Diyas) एनिमेशन CSS --- */
+        .diya-container {
+            /* 💥 दीयों को अब fixed किया गया है ताकि वे स्क्रॉल के साथ न हिलें */
+            position: fixed; 
+            bottom: 0;
+            left: 0;
+            /* इसे body की पूरी चौड़ाई में खींचने के लिए */
+            width: 100%; 
+            height: 80px;
+            z-index: 12; 
+            pointer-events: none;
+            overflow: hidden;
+            /* दीये सिर्फ पेज-कंटेंट के नीचे दिखें, पूरी स्क्रीन पर नहीं */
+            max-width: 500px; 
+            margin: 0 auto;
+        }
+
+        /* इसे body के बीच में लाने के लिए */
+        body > .diya-container {
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        /* दीया चमकने की एनिमेशन */
+        @keyframes flicker {
+            0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 15px 5px rgba(255, 152, 0, 0.8), 0 0 30px 10px rgba(255, 87, 34, 0.6); }
+            50% { opacity: 0.85; transform: scale(1.05); box-shadow: 0 0 10px 4px rgba(255, 193, 7, 0.9), 0 0 25px 8px rgba(255, 87, 34, 0.5); }
+        }
+
+        /* दीया धीरे-धीरे साइड से साइड मूव करने की एनिमेशन */
+        @keyframes moveDiya {
+            0% { transform: translateX(0) scaleX(1); }
+            50% { transform: translateX(20px) scaleX(0.98); }
+            100% { transform: translateX(0) scaleX(1); }
+        }
+
+        .diya {
+            position: absolute;
+            bottom: 5px;
+            width: 30px;
+            height: 30px;
+            background: radial-gradient(circle at 50% 10%, #ffeb3b, #ff9800, #ff5722);
+            border-radius: 50%;
+            box-shadow: 0 0 15px 5px rgba(255, 152, 0, 0.8), 0 0 30px 10px rgba(255, 87, 34, 0.6);
+            animation: flicker 2s infinite alternate, moveDiya 15s linear infinite;
+        }
+        .diya:nth-child(2) { left: 15%; animation-delay: 0.5s; animation-duration: 18s; }
+        .diya:nth-child(3) { left: 30%; animation-delay: 1.2s; animation-duration: 12s; }
+        .diya:nth-child(4) { left: 50%; animation-delay: 0.8s; animation-duration: 20s; }
+        .diya:nth-child(5) { left: 75%; animation-delay: 1.5s; animation-duration: 14s; }
+        .diya:nth-child(6) { left: 90%; animation-delay: 0.2s; animation-duration: 16s; }
+
+        /* --- अन्य सामग्री स्टाइलिंग --- */
+        .uploaded-image { 
+            max-width: 80%; 
+            height: auto; 
+            border-radius: 10px; 
+            margin-top: 30px; 
+            margin-bottom: 15px; 
+            border: 4px solid #ffc107; 
+            box-shadow: 0 0 15px rgba(255, 193, 7, 0.7); 
+            z-index: 10;
+            position: relative;
+        }
+        .main-text { font-family: 'Cinzel Decorative', cursive; color: #ffc107; font-size: 2.5em; margin-top: 5px; margin-bottom: 15px; text-shadow: 3px 3px 8px rgba(0, 0, 0, 0.9); }
+        #createWish button, .final-share-btn { background: linear-gradient(145deg, #ffeb3b, #ffc107, #ff9800); width: 95%; padding: 16px; border: none; border-radius: 50px; font-size: 18px; font-weight: 700; color: #3b2823; cursor: pointer; margin-top: 20px; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 15px rgba(255, 193, 7, 0.5), 0 4px 5px rgba(0, 0, 0, 0.3); transition: all 0.3s ease; text-shadow: 0 1px 1px rgba(255, 255, 255, 0.5); }
+        input[type="text"] { width: 95%; padding: 14px 18px; margin-top: 10px; background-color: #ffffff; color: #3b2823; border: 1px solid #ffc107; border-radius: 12px; font-size: 19px; box-sizing: border-box; text-align: left; font-weight: 500; box-shadow: inset 0 3px 8px rgba(0,0,0,0.15), 0 0 15px rgba(255, 193, 7, 0.3); transition: all 0.3s ease; }
+        input[type="text"]:focus { outline: none; border-color: #ff9800; box-shadow: inset 0 3px 8px rgba(0,0,0,0.3), 0 0 20px rgba(255, 152, 0, 0.9); background-color: #fffaf0; }
+    </style>
+</head>
+
+<body>
+    
+    <canvas id="fireworks-canvas"></canvas>
+    
+    <div class="page-content-wrapper">
+        <div class="ad-container" id="ad-container-top">
+            <script type="text/javascript">
+                atOptions = {
+                    'key' : 'c813404731b6ab8608c820472fe1816a',
+                    'format' : 'iframe',
+                    'height' : 60,
+                    'width' : 468,
+                    'params' : {}
+                };
+            </script>
+            <script type="text/javascript" src="//www.highperformanceformat.com/c813404731b6ab8608c820472fe1816a/invoke.js"></script>
+        </div>
+        
+        <img src="Laxmi2.gif" alt="दिवाली GIF" class="uploaded-image" id="laxmi-image">
+
+        <div class="main-content-block">
+            <div class="main-text">दीपों का त्यौहार</div>
+            <p class="wish-message-text">आपको और आपके परिवार को दिवाली की शुभकामनाएँ! 🪔✨</p>
+
+            <div id="wishingMessage" style="display:none;">
+                <p class="sender-name-label">भेजा गया है:</p>
+                <h1 id="senderName" style="font-size: 1.6em; margin-top: 5px; color: #ffeb3b;"></h1>
+                <button class="final-share-btn" onclick="shareFinalWish()">
+                    <i class="fas fa-share-alt"></i> इस शुभकामना को शेयर करें
+                </button>
+            </div>
+
+            <div id="createWish">
+                <p class="sender-name-label">आपका शुभ नाम:</p>
+                <input type="text" id="nameInput" placeholder="यहाँ अपना नाम लिखें">
+                <button onclick="generateLink()">
+                    <i class="fab fa-whatsapp"></i> WhatsApp पर शेयर करें
+                </button>
+            </div>
+        </div>
+
+        <div class="ad-container" id="ad-container-bottom">
+            <script type="text/javascript">
+                atOptions = {
+                    'key' : 'c813404731b6ab8608c820472fe1816a',
+                    'format' : 'iframe',
+                    'height' : 60,
+                    'width' : 468,
+                    'params' : {}
+                };
+            </script>
+            <script type="text/javascript" src="//www.highperformanceformat.com/c813404731b6ab8608c820472fe1816a/invoke.js"></script>
+        </div>
+        
+        </div>
+
+    <div class="diya-container">
+        <div class="diya" style="left: 5%;"></div>
+        <div class="diya" style="left: 20%;"></div>
+        <div class="diya" style="left: 45%;"></div>
+        <div class="diya" style="left: 65%;"></div>
+        <div class="diya" style="left: 85%;"></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/fireworks-js@2.10.2/dist/index.umd.js"></script>
+
+    <script>
+        // --- जावास्क्रिप्ट फ़ंक्शनैलिटी ---
+
+        // 1. 🚀 आतिशबाजी शुरू करें (Fireworks Initialisation)
+        const fireworksCanvas = document.getElementById('fireworks-canvas');
+        let fireworks = null;
+
+        const resizeFireworks = () => {
+            fireworksCanvas.width = window.innerWidth;
+            fireworksCanvas.height = window.innerHeight;
+            
+            const newOptions = {
+                rocketsPoint: { min: 10, max: 90 }, 
+                hue: { min: 0, max: 360 },
+                delay: { min: 0.3, max: 0.6 },     
+                speed: 3,                          
+                particles: 30,                     
+                explosion: 3.5,                    
+                brightness: { min: 50, max: 80 },  
+                decay: { min: 0.015, max: 0.025 },
+                mouse: { click: false, move: false, max: 1 } 
+            };
+
+            if (fireworks) {
+                fireworks.setOptions(newOptions);
+            } else {
+                fireworks = new Fireworks.default(fireworksCanvas, newOptions);
+                fireworks.start();
+            }
+        };
+
+        window.addEventListener('resize', resizeFireworks);
+        resizeFireworks(); 
+
+
+        // 2. लिंक जनरेट करें और WhatsApp पर भेजें 
+        async function generateLink() {
+            const nameInput = document.getElementById('nameInput');
+            const name = nameInput.value.trim();
+
+            if (name === "") {
+                alert("कृपया अपना नाम लिखें!");
+                return;
+            }
+
+            const baseUrl = window.location.href.split('?')[0];
+            const encodedName = encodeURIComponent(name);
+            const newUrl = `${baseUrl}?from=${encodedName}`;
+            
+            const shareMessage = encodeURIComponent(`आपको और आपके परिवार को ${name} की तरफ से दिवाली की हार्दिक शुभकामनाएँ! 🪔✨ इस लिंक पर देखें: ${newUrl}`);
+
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        title: 'दिवाली की शुभकामनाएँ',
+                        text: decodeURIComponent(shareMessage),
+                        url: newUrl,
+                    });
+                } catch (error) {
+                    window.location.href = `whatsapp://send?text=${shareMessage}`;
+                }
+            } else {
+                window.location.href = `whatsapp://send?text=${shareMessage}`;
+            }
+        }
+
+        // 3. अंतिम शुभकामना पेज से शेयर करें 
+        async function shareFinalWish() {
+            const senderNameH1 = document.getElementById('senderName');
+            const senderName = senderNameH1.textContent;
+
+            const finalUrl = window.location.href;
+            const finalMessage = encodeURIComponent(`${senderName} ने आपको दिवाली की शुभकामनाएँ भेजी हैं! 🪔✨ इस लिंक पर देखें: ${finalUrl}`);
+
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        title: 'दिवाली की शुभकामनाएँ',
+                        text: decodeURIComponent(finalMessage),
+                        url: finalUrl,
+                    });
+                } catch (error) {
+                    window.location.href = `whatsapp://send?text=${finalMessage}`;
+                }
+            } else {
+                window.location.href = `whatsapp://send?text=${finalMessage}`;
+            }
+        }
+
+        // 4. पेज लोड होने पर URL से नाम पढ़ें 
+        window.onload = function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const sender = urlParams.get('from');
+
+            const wishingMessageDiv = document.getElementById('wishingMessage');
+            const createWishDiv = document.getElementById('createWish');
+            const senderNameH1 = document.getElementById('senderName');
+
+            if (sender) {
+                const senderName = decodeURIComponent(sender);
+                senderNameH1.textContent = senderName;
+                wishingMessageDiv.style.display = 'block';
+                createWishDiv.style.display = 'none';
+            } else {
+                wishingMessageDiv.style.display = 'none';
+                createWishDiv.style.display = 'block';
+            }
+        };
+    </script>
+</body>
+</html>
